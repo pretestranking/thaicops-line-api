@@ -1,11 +1,16 @@
 {
   "name": "thaicops-line-api",
   "version": "1.0.0",
+  "description": "Backend LINE OA & Payment Notification API for ThaiCops Exam System",
+  "main": "server.js",
   "type": "module",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
-    "express": "^4.19.2"
+    "express": "^4.21.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }
