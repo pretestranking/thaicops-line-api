@@ -1,10 +1,10 @@
 // firebaseSync.js
-const admin = require('firebase-admin');
+import admin from 'firebase-admin';
 
 let db = null;
 let initialized = false;
 
-function initFirebaseAdmin() {
+export function initFirebaseAdmin() {
   if (initialized) return db;
   initialized = true;
 
@@ -30,15 +30,15 @@ function initFirebaseAdmin() {
   }
 }
 
-function getDb() {
+export function getDb() {
   return db || initFirebaseAdmin();
 }
 
-function registerFirebaseSyncRoutes(app, options = {}) {
+export function registerFirebaseSyncRoutes(app, options = {}) {
   const { requireAdminAuth } = options;
   initFirebaseAdmin();
 
-  // ดึงข้อมูลกลางของระบบสอบ (ฝั่งหน้าเว็บใช้โหลดตอนเปิดหน้าและรีเฟรช)
+  // ดึงข้อมูลกลางของระบบสอบ
   app.get('/api/sync/state', async (req, res) => {
     try {
       const firestore = getDb();
@@ -138,7 +138,7 @@ function registerFirebaseSyncRoutes(app, options = {}) {
     }
   });
 
-  // ผู้สมัครส่งคำขอชำระเงินจากหน้าเว็บ (ไม่ต้องล็อกอิน Admin)
+  // ผู้สมัครส่งคำขอชำระเงินจากหน้าเว็บ
   app.post('/api/sync/payment-orders', async (req, res) => {
     try {
       const firestore = getDb();
@@ -177,9 +177,3 @@ function registerFirebaseSyncRoutes(app, options = {}) {
     }
   });
 }
-
-module.exports = {
-  initFirebaseAdmin,
-  getDb,
-  registerFirebaseSyncRoutes
-};
