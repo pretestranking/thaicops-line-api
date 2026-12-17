@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import multer from 'multer';
+import { registerFirebaseSyncRoutes } from './firebaseSync.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -135,7 +136,7 @@ const uploadSlip = multer({
 // เปิด CORS เพื่อให้หน้าเว็บเรียก API ข้ามโดเมนได้โดยไม่ติดบล็อกเบราว์เซอร์
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') {
     return res.sendStatus(204);
@@ -155,6 +156,9 @@ app.use(
     }
   })
 );
+
+// ลงทะเบียนเส้นทางซิงค์ข้อมูลกับ Cloud Firestore
+registerFirebaseSyncRoutes(app, { requireAdminAuth });
 
 function verifyLineSignature(req, res, next) {
   if (!LINE_CHANNEL_SECRET) {
