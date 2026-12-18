@@ -7,6 +7,17 @@ import { registerFirebaseSyncRoutes } from './firebaseSync.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+// เปิด CORS เพื่อให้หน้าเว็บเรียก API ข้ามโดเมนได้โดยไม่ติดบล็อกเบราว์เซอร์
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Vary', 'Origin');
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  next();
+});
 
 const LINE_CHANNEL_SECRET = process.env.LINE_CHANNEL_SECRET || '';
 const LINE_CHANNEL_ACCESS_TOKEN = process.env.LINE_CHANNEL_ACCESS_TOKEN || '';
@@ -133,16 +144,7 @@ const uploadSlip = multer({
   }
 });
 
-// เปิด CORS เพื่อให้หน้าเว็บเรียก API ข้ามโดเมนได้โดยไม่ติดบล็อกเบราว์เซอร์
-app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(204);
-  }
-  next();
-});
+
 
 // เสิร์ฟไฟล์สลิปที่อัปโหลด
 app.use('/uploads/slips', express.static(SLIPS_DIR));
