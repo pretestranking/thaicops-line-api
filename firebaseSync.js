@@ -176,4 +176,43 @@ export function registerFirebaseSyncRoutes(app, options = {}) {
       return res.status(500).json({ ok: false, error: 'บันทึกคำขอชำระเงินลง Firestore ไม่สำเร็จ' });
     }
   });
+    // ดึงจำนวนผู้เข้าชมเว็บไซต์จาก Firestore (เก็บถาวร ไม่รีเซ็ตเมื่อ Render รีสตาร์ท)
+  app.get('/api/visitors', async (_req, res) => {
+    try {
+      const firestore = getDb();
+      if (!firestore) {
+        return res.status(503).json({ ok: false, error: 'Firestore ยังไม่ได้เชื่อมต่อ' });
+      }
+      const snap = await firestore.collection('thaicops_exam').doc('stats').get();
+      const count = snap.exists ? Number(snap.data().count) || 0 : 0;
+      return res.json({ ok: true, count });
+    } catch (err) {
+      console.error('[FirebaseSync] GET /api/visitors error:', err);
+      return res.status(500).json({ ok: false, error: 'ไม่สามารถดึงตัวนับผู้เข้าชมได้' });
+    }
+  });
+
+  // เพิ่มจำนวนผู้เข้าชมเว็บไซต์ +1 แบบ Atomic (ไม่เพี้ยนแม้มีคนเข้าพร้อมกัน)
+  app.post('/api/visitors', async (_req, res) => {
+    try {
+      const firestore = getDb();
+      if (!firestore) {
+        return res.status(503).json({ ok: false, error: 'Firestore ยังไม่ได้เชื่อมต่อ' });
+      }
+      const docRef = firestore.collection('thaicops_exam').doc('stats');
+      await docRef.set(
+        {
+          count: admin.firestore.FieldValue.increment(1),
+          updatedAt: new Date().toISOString()
+        },
+        { merge: true }
+      );
+      const updatedSnap = await docRef.get();
+      const count = updatedSnap.exists ? Number(updatedSnap.data().count) || 0 : 1;
+      return res.json({ ok: true, count });
+    } catch (err) {
+      console.error('[FirebaseSync] POST /api/visitors error:', err);
+      return res.status(500).json({ ok: false, error: 'ไม่สามารถอัปเดตตัวนับผู้เข้าชมได้' });
+    }
+  });
 }
